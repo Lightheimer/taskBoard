@@ -23,6 +23,7 @@ The project is intentionally simple:
 9. [Commit messages](#9-commit-messages)
 10. [Project structure](#10-project-structure)
 11. [Troubleshooting](#11-troubleshooting)
+12. [Run with Docker Compose](#12-run-with-docker-compose)
 
 ## 1. Prerequisites
 
@@ -392,6 +393,59 @@ The hook is not enabled in this clone. Activate the virtual environment and run 
 
 **`pre-commit: command not found`**
 The virtual environment is not active, or the dependencies are not installed (see sections 2 and 3).
+
+## 12. Run with Docker Compose
+
+This is the shortest way to start TaskBoard: you do not need Python on your computer, only Docker.
+
+### Prerequisites
+
+- **Docker** with the **Compose** plugin: Docker Desktop on Windows and macOS, Docker Engine on Linux;
+- Docker must be running. Check with `docker version` (it must show a `Server` section) and `docker compose version`.
+
+### Start
+
+From the project root folder (the one that contains `compose.yaml`):
+
+```bash
+docker compose up -d --build
+```
+
+- `--build` rebuilds the `taskboard:dev` image from the `Dockerfile` before starting;
+- `-d` runs the service in the background and gives you your terminal back.
+
+The API is then available at <http://localhost:8080>. Interactive documentation: <http://localhost:8080/docs>.
+
+Quick checks:
+
+```bash
+curl http://localhost:8080/health
+curl http://localhost:8080/version
+```
+
+`/version` returns `{"name":"TaskBoard","version":"1.0.0"}`: the values come from the `environment` section of `compose.yaml`.
+
+### Status, logs and stop
+
+```bash
+docker compose ps          # is the service running? which port?
+docker compose logs api    # logs of the api service (add -f to follow them live)
+docker compose down        # stop and remove the container and its network
+```
+
+`docker compose down` keeps the `taskboard:dev` image: the next `up` restarts in a few seconds.
+
+### Limit: tasks are kept in memory
+
+Tasks live in the memory of the Uvicorn process, not in a file or a database. They are lost every time the container restarts (`docker compose restart`, `down` then `up`, a reboot). A Docker volume would not keep them either: there is no file to keep. Persisting tasks requires changing `app/store.py` to write them to a database first.
+
+### Troubleshooting
+
+**`failed to execute bake: exit status 1` on Windows**
+The terminal is in the project folder, but typed with a different letter case from the real folder name (for example `devops\taskboard` instead of `DEVOPS\taskBoard`). Compose builds with BuildKit "bake", which compares paths letter by letter and refuses to read the `Dockerfile`. Go to the folder with its exact case, then run the command again. `docker compose --verbose build` shows both paths.
+
+**`Bind for 127.0.0.1:8080 failed: port is already allocated`**
+Another container already uses port 8080. List the containers with `docker ps`, then stop the one that uses the port (`docker rm -f <name>`).
 
 ## Règle de collaboration
 Avant de fusionner : faire relire la modification.
