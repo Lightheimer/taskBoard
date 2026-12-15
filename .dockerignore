@@ -1,0 +1,21 @@
+# Git history: useless in the image, and heavy
+.git
+.gitignore
+
+# Local virtual environment: the image installs its own dependencies
+.venv
+venv
+
+# Compiled files and Python caches
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+
+# Local secrets: must never end up in an image
+.env
+
+# Editor and OS files
+.vscode
+.idea
+.DS_Store
