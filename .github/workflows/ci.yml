@@ -46,7 +46,15 @@ jobs:
           python -m pip install -r requirements.txt
 
       - name: Run tests
-        run: python -m pytest -v
+        run: python -m pytest -v --junitxml=reports/pytest.xml
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tests-${{ matrix.os }}
+          path: reports/pytest.xml
+          if-no-files-found: warn
 
   build:
     needs: [lint, tests]
