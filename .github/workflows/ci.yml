@@ -27,9 +27,12 @@ jobs:
       - name: Run Ruff
         run: python -m ruff check app tests --select F401,F821
 
-  verify:
-    needs: lint
-    runs-on: ubuntu-latest
+  tests:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
 
@@ -45,6 +48,11 @@ jobs:
       - name: Run tests
         run: python -m pytest -v
 
+  build:
+    needs: [lint, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
       - name: Build image
-        if: success()
         run: docker build -t taskboard:${{ github.sha }} .
