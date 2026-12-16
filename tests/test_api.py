@@ -153,3 +153,27 @@ def test_update_rejects_invalid_title(client, title):
     response = client.patch("/tasks/1", json={"title": title})
     assert response.status_code == 422
     assert client.get("/tasks/1").json()["title"] == "Learn Git"
+
+
+
+# --- Lifecycle ---------------------------------------------------------------
+
+
+def test_task_lifecycle(client):
+    # Create the task and read its id
+    response = client.post("/tasks", json={"title": "Ship the release"})
+    assert response.status_code == 201
+    task_id = response.json()["id"]
+
+    # Mark it as completed
+    response = client.patch(f"/tasks/{task_id}", json={"completed": True})
+    assert response.status_code == 200
+    assert response.json()["completed"] is True
+
+    # Delete it
+    response = client.delete(f"/tasks/{task_id}")
+    assert response.status_code == 204
+
+    # It no longer exists
+    response = client.get(f"/tasks/{task_id}")
+    assert response.status_code == 404
