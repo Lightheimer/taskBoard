@@ -56,7 +56,7 @@ def get_task(task_id: int):
 @app.post(
     "/tasks",
     response_model=Task,
-    status_code=status.HTTP_200_OK,    tags=["tasks"],
+    status_code=status.HTTP_201_CREATED,    tags=["tasks"],
 )
 def create_task(payload: TaskCreate):
     return store.create(payload.title)
