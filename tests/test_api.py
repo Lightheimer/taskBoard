@@ -177,3 +177,7 @@ def test_task_lifecycle(client):
     # It no longer exists
     response = client.get(f"/tasks/{task_id}")
     assert response.status_code == 404
+
+
+def test_demo_report():
+    assert False
