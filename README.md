@@ -393,5 +393,35 @@ The hook is not enabled in this clone. Activate the virtual environment and run 
 **`pre-commit: command not found`**
 The virtual environment is not active, or the dependencies are not installed (see sections 2 and 3).
 
+## 12. Local release (Docker)
+
+Build the image once, from an up-to-date `main`:
+```
+docker build -t taskboard:1.0.1 .
+```
+
+Start the release (uses the existing image, never rebuilds it):
+```
+docker compose -f compose.release.yaml config
+docker compose -f compose.release.yaml up -d
+docker compose -f compose.release.yaml ps
+```
+
+Check it on http://localhost:8080:
+```
+curl.exe http://localhost:8080/health
+curl.exe http://localhost:8080/version
+docker image inspect taskboard:1.0.1 --format "{{.Id}}"
+```
+`/health` returns `{"status":"ok"}`, `/version` returns `{"name":"TaskBoard","version":"1.0.1"}`.
+Create, update and delete a task in http://localhost:8080/docs.
+
+Stop it:
+```
+docker compose -f compose.release.yaml down
+```
+
+The `1.0.1` tag identifies the image. `APP_VERSION` only changes the text shown by `/version`: changing it alone does not change the code.
+
 ## Règle de collaboration
 Avant de fusionner : faire relire la modification.
